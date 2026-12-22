@@ -1,0 +1,1146 @@
+[
+  {
+    "name": "de_annual_report_statements",
+    "description": "Audited consolidated income statement, balance sheet and cash flow statement of a German listed issuer, as printed in its annual report (published PDF, English edition) and read from the PDF text layer by fixed rules, never OCR or a model. Every line is served with its label verbatim, the figure and scale as printed, the column heading, the PDF page and table position, the file hash, the auditor's opinion page and the statement's own arithmetic checks (exact, within_rounding, or unchecked). A line whose arithmetic fails is withheld under candidates, never among rows; parent-company statements are never served as the group's. Use for \"Siemens revenue, net income and total assets for fiscal year 2025\", \"Heidelberg Materials balance sheet FY2025\". Pin the year: fiscal_year or period_end is required, there is no \"latest\". Covers only the issuers and years loaded (de_annual_report_coverage lists them); an issuer or year not loaded is a not_found error, a missing dataset is an upstream_down error.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "description": "The issuer's 20-character LEI (preferred) or legal name, e.g. \"W38RGI023J3WT1HWRP32\" or \"Siemens AG\"."
+        },
+        "fiscal_year": {
+          "type": "integer",
+          "description": "Fiscal year as printed in the report's current-year column heading, e.g. 2025. Give this or period_end."
+        },
+        "period_end": {
+          "type": "string",
+          "description": "Balance-sheet date, YYYY-MM-DD, e.g. \"2025-09-30\". Give this or fiscal_year; when both are given they must name the same report."
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "income_statement",
+              "balance_sheet",
+              "cash_flow_statement"
+            ]
+          },
+          "description": "Limit to some statements. Default: all three."
+        },
+        "concepts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "revenue",
+              "net_income",
+              "total_assets",
+              "total_equity_and_liabilities",
+              "total_equity",
+              "total_liabilities",
+              "total_current_assets",
+              "total_non_current_assets",
+              "cash_and_cash_equivalents",
+              "operating_cash_flow",
+              "investing_cash_flow",
+              "financing_cash_flow"
+            ]
+          },
+          "description": "Return only the lines that map to these concepts (revenue, net_income, total_assets ...). When several printed lines fit a concept all of them are returned and none is picked. Default: every line."
+        }
+      },
+      "required": [
+        "issuer"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "issuer": {
+          "type": "object",
+          "properties": {
+            "lei": {
+              "type": "string"
+            },
+            "legal_name": {
+              "type": "string"
+            },
+            "country": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "lei",
+            "legal_name",
+            "country"
+          ]
+        },
+        "fiscal_year": {
+          "type": "integer"
+        },
+        "period_end": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "issuer_annual_report_pdf"
+          ]
+        },
+        "read_method": {
+          "type": "string",
+          "enum": [
+            "pdf_text_layer_rule"
+          ]
+        },
+        "rule_set_version": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "rows_returned": {
+              "type": "integer"
+            },
+            "candidates_withheld": {
+              "type": "integer"
+            },
+            "misses": {
+              "type": "integer"
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "check_results": {
+              "type": "object",
+              "properties": {
+                "exact": {
+                  "type": "integer"
+                },
+                "within_rounding": {
+                  "type": "integer"
+                },
+                "unchecked": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "exact",
+                "within_rounding",
+                "unchecked"
+              ]
+            },
+            "identities_on_served_column": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "run": {
+                  "type": "integer"
+                },
+                "exact": {
+                  "type": "integer"
+                },
+                "within_rounding": {
+                  "type": "integer"
+                },
+                "failed": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "required": [
+            "rows_returned",
+            "candidates_withheld",
+            "misses",
+            "complete",
+            "check_results"
+          ]
+        },
+        "limits": {
+          "type": "string",
+          "description": "What a rounding-tolerant check cannot catch, stated once."
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "True only when no figure was withheld, no line was skipped and every identity the reader meant to run did run. Concept and statement filters do not change it."
+        },
+        "scale_printed": {
+          "type": "string",
+          "description": "The scale as printed, e.g. \"in millions of €\". Never multiplied."
+        },
+        "currency_printed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audit_opinion": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer"
+            },
+            "names_consolidated_statements": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "page",
+            "names_consolidated_statements"
+          ]
+        },
+        "file": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "integer"
+            },
+            "observed_at": {
+              "type": "string"
+            },
+            "last_modified": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pages": {
+              "type": "integer"
+            },
+            "language": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "sha256",
+            "observed_at",
+            "last_modified",
+            "pages",
+            "language"
+          ]
+        },
+        "store": {
+          "type": "object",
+          "properties": {
+            "last_successful_check": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "days_since_last_successful_check": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "last_attempt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "last_error": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "stale",
+            "note"
+          ]
+        },
+        "tested_scope": {
+          "type": "object",
+          "properties": {
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "scales_printed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "not_tested_so_not_served": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "not_done": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "cross_place_check": {
+          "type": "string",
+          "enum": [
+            "not_run"
+          ],
+          "description": "The same figure printed in two places is not compared in this version."
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "statement": {
+                "type": "string"
+              },
+              "titles_printed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "pages": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "scale_printed": {
+                "type": "string"
+              },
+              "served_column_heading": {
+                "type": "string"
+              },
+              "served_column_context": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "statement",
+              "titles_printed",
+              "pages",
+              "scale_printed",
+              "served_column_heading"
+            ]
+          }
+        },
+        "statements_excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "title_printed": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "page",
+              "title_printed",
+              "reason"
+            ]
+          },
+          "description": "Statements seen in the report and not served because the title does not say consolidated (the parent company, never the group)."
+        },
+        "columns_not_served": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "statement": {
+                "type": "string"
+              },
+              "column_heading": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "concept_resolution": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "concept": {
+                "type": "string"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "one_line",
+                  "several_lines_none_picked",
+                  "no_such_line",
+                  "not_read"
+                ]
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "row_index of every served line that fits the concept; with several_lines_none_picked all of them, none chosen."
+              },
+              "withheld_rows": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "excluded_lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "row_index": {
+                      "type": "integer"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "section_heading": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "concept",
+              "statement",
+              "outcome",
+              "rows",
+              "withheld_rows",
+              "excluded_lines"
+            ]
+          }
+        },
+        "misses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "no_such_line",
+                  "not_read"
+                ]
+              },
+              "concept": {
+                "type": "string"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "y_from_top": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "statement",
+              "reason",
+              "detail"
+            ]
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "statement": {
+                "type": "string",
+                "enum": [
+                  "income_statement",
+                  "balance_sheet",
+                  "cash_flow_statement"
+                ]
+              },
+              "statement_title": {
+                "type": "string",
+                "description": "The statement title as printed."
+              },
+              "section_heading": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "description": "The line label verbatim; empty for a subtotal printed without one."
+              },
+              "label_derived": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "For an unlabelled subtotal only: the section heading above it, derived by the reader and never mapped to a concept."
+              },
+              "note_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value_printed": {
+                "type": "string",
+                "description": "The figure exactly as printed, in the statement's printed scale."
+              },
+              "sign_as_printed": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "parentheses",
+                  "minus",
+                  "dash",
+                  "unparsed"
+                ]
+              },
+              "column_heading": {
+                "type": "string",
+                "description": "The column heading as printed."
+              },
+              "column_context": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "restated": {
+                "type": "string",
+                "enum": [
+                  "restated",
+                  "not_stated"
+                ],
+                "description": "restated only when the column heading says so."
+              },
+              "page": {
+                "type": "integer",
+                "description": "1-based PDF page index."
+              },
+              "table_position": {
+                "type": "object",
+                "properties": {
+                  "row_index": {
+                    "type": "integer"
+                  },
+                  "y_from_top": {
+                    "type": "number",
+                    "description": "Points from the top of the PDF page."
+                  }
+                },
+                "required": [
+                  "row_index",
+                  "y_from_top"
+                ]
+              },
+              "concept": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mapping_kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "exact_label",
+                  "normalised",
+                  "chosen_among_several",
+                  null
+                ],
+                "description": "chosen_among_several is reserved and never produced: when several lines fit a concept none is picked."
+              },
+              "concept_candidate_for": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Concepts for which this line is one of several fitting lines, none picked."
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "The printed figure parsed; null for a dash. Never converted."
+              },
+              "check_result": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "within_rounding",
+                  "unchecked"
+                ]
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "identity": {
+                      "type": "string",
+                      "description": "BS1 | BS2 | BS3 | BS-NEST | IS-SEG | IS-NEST | IS-GATE | IS-GATE-NEST | CF-SEC | CF-NEST | CF1 | CF2 | CF3"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "within_rounding",
+                        "failed"
+                      ]
+                    },
+                    "difference": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Sum of the terms minus the printed total, in the printed scale."
+                    },
+                    "tolerance": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Largest difference counted as rounding, in the printed scale: half a printed unit per figure."
+                    },
+                    "terms": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Number of terms added."
+                    }
+                  },
+                  "required": [
+                    "identity",
+                    "detail",
+                    "result",
+                    "difference",
+                    "tolerance",
+                    "terms"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "statement",
+              "statement_title",
+              "label",
+              "concept",
+              "mapping_kind",
+              "concept_candidate_for",
+              "value_printed",
+              "value",
+              "sign_as_printed",
+              "column_heading",
+              "restated",
+              "page",
+              "table_position",
+              "check_result",
+              "checks"
+            ]
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "description": "Lines read but withheld as values: an identity failed, or the stored line did not pass the pack's own checks. Never read these as figures.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "statement": {
+                "type": "string",
+                "enum": [
+                  "income_statement",
+                  "balance_sheet",
+                  "cash_flow_statement"
+                ]
+              },
+              "statement_title": {
+                "type": "string",
+                "description": "The statement title as printed."
+              },
+              "section_heading": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "description": "The line label verbatim; empty for a subtotal printed without one."
+              },
+              "label_derived": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "For an unlabelled subtotal only: the section heading above it, derived by the reader and never mapped to a concept."
+              },
+              "note_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value_printed": {
+                "type": "string",
+                "description": "The figure exactly as printed, in the statement's printed scale."
+              },
+              "sign_as_printed": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "parentheses",
+                  "minus",
+                  "dash",
+                  "unparsed"
+                ]
+              },
+              "column_heading": {
+                "type": "string",
+                "description": "The column heading as printed."
+              },
+              "column_context": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "restated": {
+                "type": "string",
+                "enum": [
+                  "restated",
+                  "not_stated"
+                ],
+                "description": "restated only when the column heading says so."
+              },
+              "page": {
+                "type": "integer",
+                "description": "1-based PDF page index."
+              },
+              "table_position": {
+                "type": "object",
+                "properties": {
+                  "row_index": {
+                    "type": "integer"
+                  },
+                  "y_from_top": {
+                    "type": "number",
+                    "description": "Points from the top of the PDF page."
+                  }
+                },
+                "required": [
+                  "row_index",
+                  "y_from_top"
+                ]
+              },
+              "value_served": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "withheld": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "failed_checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "identity": {
+                      "type": "string",
+                      "description": "BS1 | BS2 | BS3 | BS-NEST | IS-SEG | IS-NEST | IS-GATE | IS-GATE-NEST | CF-SEC | CF-NEST | CF1 | CF2 | CF3"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "within_rounding",
+                        "failed"
+                      ]
+                    },
+                    "difference": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Sum of the terms minus the printed total, in the printed scale."
+                    },
+                    "tolerance": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Largest difference counted as rounding, in the printed scale: half a printed unit per figure."
+                    },
+                    "terms": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Number of terms added."
+                    }
+                  },
+                  "required": [
+                    "identity",
+                    "detail",
+                    "result",
+                    "difference",
+                    "tolerance",
+                    "terms"
+                  ]
+                }
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "identity": {
+                      "type": "string",
+                      "description": "BS1 | BS2 | BS3 | BS-NEST | IS-SEG | IS-NEST | IS-GATE | IS-GATE-NEST | CF-SEC | CF-NEST | CF1 | CF2 | CF3"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string",
+                      "enum": [
+                        "exact",
+                        "within_rounding",
+                        "failed"
+                      ]
+                    },
+                    "difference": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Sum of the terms minus the printed total, in the printed scale."
+                    },
+                    "tolerance": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Largest difference counted as rounding, in the printed scale: half a printed unit per figure."
+                    },
+                    "terms": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Number of terms added."
+                    }
+                  },
+                  "required": [
+                    "identity",
+                    "detail",
+                    "result",
+                    "difference",
+                    "tolerance",
+                    "terms"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "statement",
+              "statement_title",
+              "label",
+              "value_printed",
+              "value_served",
+              "withheld",
+              "reason",
+              "failed_checks",
+              "page",
+              "table_position"
+            ]
+          }
+        }
+      },
+      "required": [
+        "issuer",
+        "fiscal_year",
+        "period_end",
+        "source",
+        "read_method",
+        "rule_set_version",
+        "summary",
+        "limits",
+        "complete",
+        "scale_printed",
+        "audit_opinion",
+        "file",
+        "cross_place_check",
+        "concept_resolution",
+        "misses",
+        "rows",
+        "candidates",
+        "statements_excluded"
+      ]
+    }
+  },
+  {
+    "name": "de_annual_report_coverage",
+    "description": "Which German issuers and fiscal years the annual-report statement reader has loaded, which reports it refused and why, when the source reports were last re-read, and what has and has not been tested (English editions, euro-million scales only). Also lists the concept names de_annual_report_statements accepts and the printed labels each maps from. Use before asking for an issuer or year, or to see why one is missing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "store": {
+          "type": "object",
+          "properties": {
+            "last_successful_check": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "days_since_last_successful_check": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "last_attempt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "last_error": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "stale",
+            "note"
+          ]
+        },
+        "rule_set_version": {
+          "type": "string"
+        },
+        "tested_scope": {
+          "type": "object",
+          "properties": {
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "scales_printed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "not_tested_so_not_served": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "not_done": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "concepts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "concept": {
+                "type": "string"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "printed_labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "concept",
+              "statement",
+              "description",
+              "printed_labels"
+            ]
+          }
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lei": {
+                "type": "string"
+              },
+              "legal_name": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "fiscal_year": {
+                "type": "integer"
+              },
+              "period_end": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "report_title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "refused"
+                ]
+              },
+              "observed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rule_set_version": {
+                "type": "string"
+              },
+              "refusal": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "lei",
+              "legal_name",
+              "fiscal_year",
+              "period_end",
+              "status",
+              "refusal"
+            ]
+          }
+        }
+      },
+      "required": [
+        "store",
+        "rule_set_version",
+        "tested_scope",
+        "concepts",
+        "reports"
+      ]
+    }
+  }
+]
